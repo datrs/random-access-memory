@@ -1,5 +1,5 @@
 use random_access_memory as ram;
-use random_access_storage::RandomAccess;
+use random_access_storage::{Bytes, RandomAccess};
 
 #[async_std::test]
 async fn can_call_new() {
@@ -9,21 +9,21 @@ async fn can_call_new() {
 #[async_std::test]
 async fn can_open_buffer() {
     let file = ram::RandomAccessMemory::default();
-    file.write(0, b"hello").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
 }
 
 #[async_std::test]
 async fn can_write() {
     let file = ram::RandomAccessMemory::default();
-    file.write(0, b"hello").await.unwrap();
-    file.write(5, b" world").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
+    file.write(5, Bytes::from_static(b" world")).await.unwrap();
 }
 
 #[async_std::test]
 async fn can_read() {
     let file = ram::RandomAccessMemory::default();
-    file.write(0, b"hello").await.unwrap();
-    file.write(5, b" world").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
+    file.write(5, Bytes::from_static(b" world")).await.unwrap();
     let text = file.read(0, 11).await.unwrap();
     let text = String::from_utf8(text.to_vec()).unwrap();
     assert_eq!(text, "hello world");
@@ -33,9 +33,9 @@ async fn can_read() {
 async fn can_len() {
     let file = ram::RandomAccessMemory::default();
     assert_eq!(file.len(), 0);
-    file.write(0, b"hello").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
     assert_eq!(file.len(), 5);
-    file.write(5, b" world").await.unwrap();
+    file.write(5, Bytes::from_static(b" world")).await.unwrap();
     assert_eq!(file.len(), 11);
 }
 
@@ -43,7 +43,7 @@ async fn can_len() {
 async fn can_is_empty() {
     let file = ram::RandomAccessMemory::default();
     assert!(file.is_empty());
-    file.write(0, b"hello").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
     assert!(!file.is_empty());
 }
 
@@ -58,9 +58,11 @@ async fn can_delete() {
 
 async fn assert_delete(page_size: usize) {
     let file = ram::RandomAccessMemory::new(page_size);
-    file.write(0, b"hello").await.unwrap();
-    file.write(5, b" world").await.unwrap();
-    file.write(11, b" people").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
+    file.write(5, Bytes::from_static(b" world")).await.unwrap();
+    file.write(11, Bytes::from_static(b" people"))
+        .await
+        .unwrap();
     assert_eq!(file.len(), 18);
     file.del(6, 2).await.unwrap();
     assert_eq!(file.len(), 18);
@@ -87,9 +89,11 @@ async fn can_truncate_lt() {
 
 async fn assert_truncate_lt(page_size: usize) {
     let file = ram::RandomAccessMemory::new(page_size);
-    file.write(0, b"hello").await.unwrap();
-    file.write(5, b" world").await.unwrap();
-    file.write(11, b" people").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
+    file.write(5, Bytes::from_static(b" world")).await.unwrap();
+    file.write(11, Bytes::from_static(b" people"))
+        .await
+        .unwrap();
     assert_eq!(file.len(), 18);
     file.truncate(7).await.unwrap();
     assert_eq!(file.len(), 7);
@@ -98,7 +102,9 @@ async fn assert_truncate_lt(page_size: usize) {
     if file.read(0, 8).await.is_ok() {
         panic!("storage is too big. read past the end should have failed");
     };
-    file.write(11, b" people").await.unwrap();
+    file.write(11, Bytes::from_static(b" people"))
+        .await
+        .unwrap();
     assert_eq!(file.len(), 18);
     let zeros = file.read(7, 4).await.unwrap();
     assert_eq!(zeros, [0, 0, 0, 0]);
@@ -115,15 +121,17 @@ async fn can_truncate_gt() {
 
 async fn assert_truncate_gt(page_size: usize) {
     let file = ram::RandomAccessMemory::new(page_size);
-    file.write(0, b"hello").await.unwrap();
-    file.write(5, b" world").await.unwrap();
-    file.write(11, b" people").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
+    file.write(5, Bytes::from_static(b" world")).await.unwrap();
+    file.write(11, Bytes::from_static(b" people"))
+        .await
+        .unwrap();
     assert_eq!(file.len(), 18);
     file.truncate(22).await.unwrap();
     assert_eq!(file.len(), 22);
     let zeros = file.read(18, 4).await.unwrap();
     assert_eq!(zeros, [0, 0, 0, 0]);
-    file.write(19, &[1]).await.unwrap();
+    file.write(19, Bytes::from_static(&[1])).await.unwrap();
     let written = file.read(18, 4).await.unwrap();
     assert_eq!(written, [0, 1, 0, 0]);
 }
@@ -131,9 +139,11 @@ async fn assert_truncate_gt(page_size: usize) {
 #[async_std::test]
 async fn assert_truncate_eq() {
     let file = ram::RandomAccessMemory::new(5);
-    file.write(0, b"hello").await.unwrap();
-    file.write(5, b" world").await.unwrap();
-    file.write(11, b" people").await.unwrap();
+    file.write(0, Bytes::from_static(b"hello")).await.unwrap();
+    file.write(5, Bytes::from_static(b" world")).await.unwrap();
+    file.write(11, Bytes::from_static(b" people"))
+        .await
+        .unwrap();
     assert_eq!(file.len(), 18);
     file.truncate(18).await.unwrap();
     assert_eq!(file.len(), 18);

@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Use new version of `random-access-storage` that returns owned futures.
 * Bump edition to 2024.
 * Remove `async-trait` dependency.
+* `RandomAccess::write` takes `data: Bytes` instead of `&[u8]` (from `random-access-storage` 6.0.0), and no longer copies it.
+* Every operation now happens when its method is called, before the returned future is polled, so dropping a future does not cancel its operation. In 3.x nothing happened until the future was polled.
 
 ### Removed
 

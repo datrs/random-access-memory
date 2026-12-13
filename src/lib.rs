@@ -15,11 +15,11 @@
 //! ```
 //! # async_std::task::block_on(async {
 //! use random_access_memory::RandomAccessMemory;
-//! use random_access_storage::RandomAccess;
+//! use random_access_storage::{Bytes, RandomAccess};
 //!
 //! let storage = RandomAccessMemory::default();
-//! storage.write(0, b"hello").await.unwrap();
-//! storage.write(5, b" world").await.unwrap();
+//! storage.write(0, Bytes::from_static(b"hello")).await.unwrap();
+//! storage.write(5, Bytes::from_static(b" world")).await.unwrap();
 //! assert_eq!(storage.read(0, 11).await.unwrap(), b"hello world");
 //! assert_eq!(storage.len(), 11);
 //! storage.del(5, 2).await.unwrap();
@@ -39,7 +39,7 @@
 //! ```
 //! # async_std::task::block_on(async {
 //! use random_access_memory::RandomAccessMemory;
-//! use random_access_storage::RandomAccess;
+//! use random_access_storage::{Bytes, RandomAccess};
 //! use std::fmt::Debug;
 //!
 //! let storage = RandomAccessMemory::default();
@@ -51,8 +51,8 @@
 //! where
 //!     T: RandomAccess + Debug + Send,
 //! {
-//!     storage.write(0, b"hello").await.unwrap();
-//!     storage.write(5, b" world").await.unwrap();
+//!     storage.write(0, Bytes::from_static(b"hello")).await.unwrap();
+//!     storage.write(5, Bytes::from_static(b" world")).await.unwrap();
 //! }
 //!
 //! /// Read with swappable storage
@@ -67,7 +67,7 @@
 
 pub use intmap::IntMap;
 
-use random_access_storage::{BoxFuture, RandomAccess, RandomAccessError};
+use random_access_storage::{BoxFuture, Bytes, RandomAccess, RandomAccessError};
 use std::{
     cmp,
     sync::{Arc, Mutex},
@@ -308,18 +308,15 @@ impl RandomAccessMemory {
 }
 
 impl RandomAccess for RandomAccessMemory {
-    fn write(&self, offset: u64, data: &[u8]) -> BoxFuture<Result<(), RandomAccessError>> {
-        let data = data.to_vec();
-        let inner = self.inner.clone();
+    fn write(&self, offset: u64, data: Bytes) -> BoxFuture<Result<(), RandomAccessError>> {
         Box::pin(std::future::ready(
-            inner.lock().unwrap().do_write(offset, &data),
+            self.inner.lock().unwrap().do_write(offset, &data),
         ))
     }
 
     fn read(&self, offset: u64, length: u64) -> BoxFuture<Result<Vec<u8>, RandomAccessError>> {
-        let inner = self.inner.clone();
         Box::pin(std::future::ready(
-            inner.lock().unwrap().do_read(offset, length),
+            self.inner.lock().unwrap().do_read(offset, length),
         ))
     }
 
