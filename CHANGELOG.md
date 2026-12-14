@@ -13,6 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Removed
+
+
+
+## [4.0.0] - 2026-12-14
+
+### Added
+
+### Changed
+
 * Use new version of `random-access-storage` that returns owned futures.
 * Bump edition to 2024.
 * Remove `async-trait` dependency.
@@ -154,7 +164,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ```
 
 <!-- next-url -->
-[Unreleased]: https://github.com/datrs/random-access-memory/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/datrs/random-access-memory/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/datrs/random-access-memory/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/datrs/random-access-memory/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/datrs/random-access-memory/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/datrs/random-access-memory/compare/v1.0.0...v1.2.0
